@@ -20,6 +20,8 @@ final class ProductsLoaded extends ProductsState {
     required this.total,
     this.isLoadingMore = false,
     this.loadMoreError,
+    this.offlineSince,
+    this.offlineReason,
   });
 
   final List<Product> products;
@@ -30,6 +32,15 @@ final class ProductsLoaded extends ProductsState {
 
   /// Set when the last "Load more" failed; the list itself stays on screen.
   final String? loadMoreError;
+
+  /// Stretch 2: when the network failed and this list is the saved copy,
+  /// the time it was saved. Null for live data.
+  final DateTime? offlineSince;
+
+  /// Stretch 2: why the live request failed (shown in the offline banner).
+  final String? offlineReason;
+
+  bool get isOffline => offlineSince != null;
 
   bool get hasMore => products.length < total;
 }

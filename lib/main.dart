@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cubit/categories_cubit.dart';
 import 'cubit/products_cubit.dart';
 import 'data/product_api.dart';
+import 'data/product_cache.dart';
 import 'screens/products_screen.dart';
 
 void main() {
@@ -28,8 +30,18 @@ class CatalogApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: _theme(Brightness.light),
         darkTheme: _theme(Brightness.dark),
-        home: BlocProvider(
-          create: (c) => ProductsCubit(c.read<ProductApi>())..load(),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (c) => ProductsCubit(
+                c.read<ProductApi>(),
+                cache: PrefsProductCache(), // Stretch 2: offline copy
+              )..load(),
+            ),
+            BlocProvider(
+              create: (c) => CategoriesCubit(c.read<ProductApi>())..load(), // Stretch 1
+            ),
+          ],
           child: const ProductsScreen(),
         ),
       ),

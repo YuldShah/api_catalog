@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:api_catalog/cubit/categories_cubit.dart';
 import 'package:api_catalog/cubit/products_cubit.dart';
 import 'package:api_catalog/data/product_api.dart';
 import 'package:api_catalog/screens/products_screen.dart';
@@ -14,8 +15,11 @@ final String productJson = File('test/fixtures/product.json').readAsStringSync()
 Widget app(ProductApi api) => RepositoryProvider.value(
       value: api,
       child: MaterialApp(
-        home: BlocProvider(
-          create: (c) => ProductsCubit(c.read<ProductApi>())..load(),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (c) => ProductsCubit(c.read<ProductApi>())..load()),
+            BlocProvider(create: (c) => CategoriesCubit(c.read<ProductApi>())..load()),
+          ],
           child: const ProductsScreen(),
         ),
       ),
@@ -24,8 +28,10 @@ Widget app(ProductApi api) => RepositoryProvider.value(
 void main() {
   testWidgets('loaded state draws the row and "Load more (1 of 194)"', (tester) async {
     final api = ProductApi(
-      client: MockClient((_) async => http.Response(
-          '{"products": [$productJson], "total": 194, "skip": 0, "limit": 20}', 200)),
+      client: MockClient((request) async => request.url.path == '/products/category-list'
+          ? http.Response('["beauty","home-decoration"]', 200)
+          : http.Response(
+              '{"products": [$productJson], "total": 194, "skip": 0, "limit": 20}', 200)),
     );
 
     await tester.pumpWidget(app(api));
@@ -37,12 +43,18 @@ void main() {
     // The test environment can't load images: errorBuilder shows an icon
     // instead of a red error box.
     expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+    // Stretch 1: the chip row, with readable labels.
+    expect(find.widgetWithText(ChoiceChip, 'All'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Home Decoration'), findsOneWidget);
   });
 
   testWidgets('error state shows the message and a Retry button that reloads', (tester) async {
     var calls = 0;
     final api = ProductApi(
-      client: MockClient((_) async {
+      client: MockClient((request) async {
+        if (request.url.path == '/products/category-list') {
+          return http.Response('["beauty"]', 200);
+        }
         calls++;
         if (calls == 1) throw http.ClientException('offline');
         return http.Response(

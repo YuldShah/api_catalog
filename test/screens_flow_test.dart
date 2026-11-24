@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:api_catalog/cubit/categories_cubit.dart';
 import 'package:api_catalog/cubit/products_cubit.dart';
 import 'package:api_catalog/data/product_api.dart';
 import 'package:api_catalog/screens/products_screen.dart';
@@ -16,6 +17,7 @@ ProductApi fakeServer() => ProductApi(
       client: MockClient((request) async {
         final path = request.url.path;
         if (path == '/products/1') return http.Response(productJson, 200);
+        if (path == '/products/category-list') return http.Response('["beauty"]', 200);
         if (path == '/products/search') {
           final hit = request.url.queryParameters['q'] != 'zzz';
           return http.Response(
@@ -32,8 +34,11 @@ Future<void> pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(RepositoryProvider.value(
     value: fakeServer(),
     child: MaterialApp(
-      home: BlocProvider(
-        create: (c) => ProductsCubit(c.read<ProductApi>())..load(),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (c) => ProductsCubit(c.read<ProductApi>())..load()),
+          BlocProvider(create: (c) => CategoriesCubit(c.read<ProductApi>())..load()),
+        ],
         child: const ProductsScreen(),
       ),
     ),

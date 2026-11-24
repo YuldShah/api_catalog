@@ -40,9 +40,23 @@ class ProductApi {
   static const _host = 'dummyjson.com';
 
   /// One page of the catalogue: `/products?limit=..&skip=..`.
-  Future<ProductPage> getProducts({int limit = 20, int skip = 0}) async {
-    final uri = Uri.https(_host, '/products', {'limit': '$limit', 'skip': '$skip'}); // 2.
+  /// Stretch 1: with a [category] slug the page comes from
+  /// `/products/category/{slug}` instead (same paging, same JSON shape).
+  Future<ProductPage> getProducts({int limit = 20, int skip = 0, String? category}) async {
+    final path = category == null ? '/products' : '/products/category/$category';
+    final uri = Uri.https(_host, path, {'limit': '$limit', 'skip': '$skip'}); // 2.
     return _parse(await _get(uri), ProductPage.fromJson);
+  }
+
+  /// Stretch 1: the category slugs, `/products/category-list`.
+  /// This endpoint answers with a bare JSON list: `["beauty", "fragrances", ...]`.
+  Future<List<String>> getCategories() async {
+    final json = await _getJson(Uri.https(_host, '/products/category-list'));
+    try {
+      return List<String>.from(json as List); // checks every element is a String
+    } on TypeError {
+      throw const ApiException('The server sent data in a shape the app does not expect.');
+    }
   }
 
   /// One product with its images and reviews: `/products/{id}`.
@@ -61,7 +75,16 @@ class ProductApi {
     return _parse(await _get(uri), ProductPage.fromJson);
   }
 
+  /// GET that must answer with a JSON object.
   Future<Map<String, dynamic>> _get(Uri uri) async {
+    final json = await _getJson(uri);
+    if (json is Map<String, dynamic>) return json;
+    // Valid JSON, but not an object (for example a bare list or string).
+    throw const ApiException('The server sent a reply the app could not read.');
+  }
+
+  /// The one place that sends a request and decodes JSON.
+  Future<Object?> _getJson(Uri uri) async {
     final http.Response response;
     try {
       response = await _client.get(uri).timeout(timeout);
@@ -78,11 +101,8 @@ class ProductApi {
     }
 
     try {
-      return jsonDecode(response.body) as Map<String, dynamic>; // 4. the only jsonDecode
+      return jsonDecode(response.body); // 4. the only jsonDecode of a response
     } on FormatException {
-      throw const ApiException('The server sent a reply the app could not read.');
-    } on TypeError {
-      // Valid JSON, but not an object (for example a bare list or string).
       throw const ApiException('The server sent a reply the app could not read.');
     }
   }

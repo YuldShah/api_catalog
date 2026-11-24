@@ -225,3 +225,20 @@ Bloc's **default** transformer is *concurrent*. Every event's handler runs to th
 1. **Testability and separation.** If the network and the parsing live in `ProductApi` and the models, they can be tested without a device, using `MockClient` and a fixture, and the Cubit or Bloc can be tested without widgets. A widget that calls `http.get` can only be tested with a real network and a real screen. It also mixes three jobs (fetching, parsing, drawing) in one `build` method.
 2. **Type safety and one place for errors.** A `Map<String, dynamic>` has no types: `json['prise']`, a typo, compiles fine and crashes at run time, scattered across every widget that reads it. A `Product` is checked by the compiler, and parsing errors are caught in one place (`fromJson` and `_parse`), where they become an `ApiException` and then a designed error state. Widgets that read maps would each need their own `try/catch`, and they would show red error screens.
 3. **`build` can run many times.** Flutter calls `build` on every rebuild, for example after a theme change, a keyboard animation or a parent `setState`. A widget that calls `http.get` inside `build` would send the request again and again. Keeping the request in a Cubit means one request, one state, and many cheap redraws. It also lets the `isClosed` guard handle a user who leaves mid-request.
+
+---
+
+## Stretch goals
+
+Two stretch goals were done: **1 (Categories)** and **2 (Offline copy)**. Stretch 3 (POST) and Stretch 4 (code generation) were not attempted. The hand-written models are the only models in the project.
+
+### Stretch 1: Categories
+
+- `ProductApi.getCategories()` reads `/products/category-list`. That endpoint answers with a **bare JSON list** (`["beauty", "fragrances", …]`), not an object. So `_get` was split: `_getJson` sends the request and decodes, which is still the only `jsonDecode` of a response, and `_get` additionally requires a JSON object. `getProducts(category: 'laptops')` pages `/products/category/laptops` with the same `limit` and `skip`.
+- `CategoriesCubit` (its own sealed states `CategoriesLoading`, `CategoriesError` and `CategoriesLoaded(categories, selected)`) feeds the chip row above the list. Tapping a chip calls `CategoriesCubit.select(slug)` and `ProductsCubit.showCategory(slug)`, so Load more, pull-to-refresh, Retry and the offline copy work inside a category too. Slugs are shown as labels (`home-decoration` becomes "Home Decoration").
+
+### Stretch 2: Offline copy
+
+- `toJson()` is written **by hand** on `Product`, `Dimensions`, `Review` and `ProductPage`, as the mirror of `fromJson`. A round-trip test checks that `fromJson(toJson(p))` gives the same values.
+- `lib/data/product_cache.dart` defines `PrefsProductCache`, which saves the last successful first page per category (`all`, `beauty`, …) as JSON in `shared_preferences` (`SharedPreferencesAsync`), together with the time it was saved. It belongs to the data layer, like `ProductApi`, so no Cubit or widget sees JSON.
+- When the first page fails with an `ApiException` and a saved copy exists, the Cubit emits `ProductsLoaded(..., offlineSince, offlineReason)` instead of `ProductsError`. The screen then shows a banner, *"Offline: saved copy from Nov 24, 14:03"*, with the reason and a **Retry** button above the saved rows. **Load more** is hidden, because nothing more can be paged in offline. Without a saved copy, the normal error screen with Retry appears.

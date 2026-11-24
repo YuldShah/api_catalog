@@ -25,4 +25,12 @@ class Review {
         // ISO-8601 string -> DateTime. Throws FormatException if malformed.
         date: DateTime.parse(json['date'] as String),
       );
+
+  /// Stretch 2 (offline copy): the same keys fromJson reads.
+  Map<String, dynamic> toJson() => {
+        'rating': rating,
+        'comment': comment,
+        'reviewerName': reviewerName,
+        'date': date.toIso8601String(),
+      };
 }

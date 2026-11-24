@@ -12,6 +12,8 @@ class Dimensions {
         height: (json['height'] as num).toDouble(),
         depth: (json['depth'] as num).toDouble(),
       );
+
+  Map<String, dynamic> toJson() => {'width': width, 'height': height, 'depth': depth};
 }
 
 class Product {
@@ -61,4 +63,20 @@ class Product {
             .map((e) => Review.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
+
+  /// Stretch 2 (offline copy): written by hand, the mirror of fromJson.
+  /// `brand` is left out when null, exactly like DummyJSON does.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'description': description,
+        'price': price,
+        'rating': rating,
+        if (brand != null) 'brand': brand,
+        'tags': tags,
+        'thumbnail': thumbnail,
+        'images': images,
+        'dimensions': dimensions.toJson(),
+        'reviews': [for (final r in reviews) r.toJson()],
+      };
 }

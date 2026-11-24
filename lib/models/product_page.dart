@@ -25,4 +25,12 @@ class ProductPage {
         skip: json['skip'] as int,
         limit: json['limit'] as int,
       );
+
+  /// Stretch 2 (offline copy).
+  Map<String, dynamic> toJson() => {
+        'products': [for (final p in products) p.toJson()],
+        'total': total,
+        'skip': skip,
+        'limit': limit,
+      };
 }
