@@ -102,3 +102,29 @@ _TypeError: type 'int' is not a subtype of type 'double' in type cast
 | Valid JSON in the wrong shape (missing key, wrong type) | `on TypeError` in `_parse` around `fromJson` | "The server sent data in a shape the app does not expect." |
 
 `test/api_test.dart` covers all of these with `MockClient`. The two tests the handout requires are the fixture-in-a-page test and the 404 test. The extra tests cover the search query, the ClientException, the timeout (using a 50 ms timeout), bad JSON and a wrong shape. None of them uses the internet.
+
+---
+
+## Part 4: A Cubit for the list (tag `p4-cubit`)
+
+- `lib/cubit/products_state.dart` holds the sealed `ProductsState` from the handout: `ProductsLoading`, `ProductsError(message)` and `ProductsLoaded(products, total)` with `hasMore`. `ProductsLoaded` also carries `isLoadingMore`, which drives the spinner in the button, and `loadMoreError`.
+- `ProductsCubit` has three methods. `load()` shows a full-screen spinner and is also what Retry calls. `refresh()` is for pull-to-refresh: it reloads the first page while the old list stays visible. `loadMore()` is T11.
+- **T11, no double request.** `loadMore()` returns at once if a page is already on its way (`_loadingMore` guard), and the button is disabled while `isLoadingMore` is true. The test *"a second tap while a page is loading sends no second request"* counts requests and checks that the second call sent nothing. A refresh bumps a `_generation` counter, so an old load-more page can never be glued onto a fresh list.
+- **T12.** `DetailsCubit` has its own sealed states (`DetailsLoading`, `DetailsError` and `DetailsLoaded`) and loads `getProduct(id)`. The details screen shows swipeable images, brand, price, stars, tags, description, the three dimensions, and every review with its stars, name and date.
+- **Wiring** (`main.dart`). `RepositoryProvider(create: (_) => ProductApi())` wraps `MaterialApp`. The list gets `BlocProvider(create: (c) => ProductsCubit(c.read<ProductApi>())..load())`. Every details route creates its own `DetailsCubit`, and BlocProvider closes it when the user goes back.
+
+### `?delay=3000` and leaving the screen: what would happen without the `isClosed` check?
+
+When the user presses back during the 3-second wait, `BlocProvider` calls `close()` on the Cubit, but the `await _api.getProducts()` is still pending. When the answer arrives, the code continues and calls `emit(...)` on a closed Cubit. Bloc then throws:
+
+```
+Bad state: Cannot emit new states after calling close
+```
+
+I checked this by temporarily removing the guard and running the test *"leaving the screen mid-request (close) does not throw: isClosed guard"*. The test then failed with exactly that line, and it passes with the guard. In the app the exception surfaces as an uncaught async error: red output in the debug console, and the `catch` around the request does not catch it because it is a `StateError`, not an `ApiException`. Nothing on screen changes, since the screen is already gone, but the app logs a crash and the work was wasted. `if (isClosed) return;` drops the late result quietly.
+
+### Why does the test use `isA<…>()` instead of `ProductsLoaded([...])`? What would you add to compare by value?
+
+`blocTest` compares the emitted states with `==`. The state classes do not override `==`, so Dart uses **identity**: `ProductsLoaded([p], total: 1) == ProductsLoaded([p], total: 1)` is `false` because they are two different objects. A `List` also compares by identity. `isA<ProductsLoaded>()` only checks the *type*, so it passes. `.having(...)` can then check individual fields, as the tests do with the message, the length and `isLoadingMore`.
+
+To compare by value, give the states value equality. One way is to extend `Equatable` from the `equatable` package and list the fields in `props`, for example `List<Object?> get props => [products, total, isLoadingMore, loadMoreError];`, and do the same in `Product`, `Review` and `Dimensions`. The other way is to override `operator ==` and `hashCode` by hand, using `listEquals` for the list. Then `expect: () => [const ProductsLoading(), ProductsLoaded([product], total: 194)]` would work. Value equality also lets Bloc skip emitting a state that equals the current one.

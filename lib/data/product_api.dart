@@ -99,6 +99,9 @@ class ProductApi {
     }
   }
 
+  /// Closes the underlying HTTP client (called when the app is torn down).
+  void close() => _client.close();
+
   static String _messageFor(int status) => switch (status) {
         404 => 'Nothing was found here (error 404).',
         429 => 'Too many requests. Wait a moment and try again (error 429).',
