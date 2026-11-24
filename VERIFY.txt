@@ -1,0 +1,194 @@
+VERIFY.txt: Lab 11 api_catalog (Shahriyor Yuldashev, ID 240416)
+Generated: 2026-11-24 07:40:17 UTC on Linux 6.8.0-137-generic (no Android emulator or iOS simulator available on this machine)
+
+================================================================
+$ flutter --version
+================================================================
+Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision ae9b586f34 (5 days ago) • 2026-11-18 17:01:07 -0800
+Engine • hash 51379e6df48ea8ee7205623b90fe66491cad8df3 (revision 4d35714800) (6 days ago) • 2026-11-18 01:50:07.000Z
+Tools • Dart 3.14.0 • DevTools 2.61.0
+[exit code: 0]
+
+================================================================
+$ flutter pub get
+================================================================
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test 1.32.0 (1.33.0 available)
+  test_api 0.7.14 (0.7.15 available)
+  test_core 0.6.20 (0.6.21 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+5 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+[exit code: 0]
+
+================================================================
+$ flutter analyze
+================================================================
+Analyzing api_catalog...                                        
+No issues found! (ran in 5.6s)
+[exit code: 0]
+
+---- Offline test suite (one file at a time so every test name is listed) ----
+
+================================================================
+$ flutter test --concurrency=1 --reporter expanded
+================================================================
+00:00 +0: loading /tmp/dean-se202-lab11/api_catalog/test/api_test.dart
+00:00 +0: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: getProducts parses a page that holds the fixture
+00:00 +1: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: getProduct throws ApiException on a 404
+00:00 +2: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: search sends q to /products/search and no delay by default
+00:00 +3: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: no network (ClientException) becomes ApiException
+00:00 +4: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: a timeout becomes ApiException
+00:00 +5: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: a body that is not JSON becomes ApiException
+00:00 +6: /tmp/dean-se202-lab11/api_catalog/test/api_test.dart: JSON with the wrong shape becomes ApiException, not a TypeError
+00:00 +7: loading /tmp/dean-se202-lab11/api_catalog/test/models_test.dart
+00:00 +7: /tmp/dean-se202-lab11/api_catalog/test/models_test.dart: Product.fromJson parses the saved DummyJSON fixture
+00:00 +8: /tmp/dean-se202-lab11/api_catalog/test/models_test.dart: missing brand and tags do not crash: brand is null, tags is empty
+00:00 +9: /tmp/dean-se202-lab11/api_catalog/test/models_test.dart: ProductPage.fromJson reuses Product.fromJson for every item
+00:00 +10: loading /tmp/dean-se202-lab11/api_catalog/test/products_screen_test.dart
+00:07 +10: /tmp/dean-se202-lab11/api_catalog/test/products_screen_test.dart: loaded state draws the row and "Load more (1 of 194)"
+00:08 +11: /tmp/dean-se202-lab11/api_catalog/test/products_screen_test.dart: error state shows the message and a Retry button that reloads
+00:09 +12: loading /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart
+00:10 +12: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: SearchSubmitted('phone') gives loading then results
+00:10 +13: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: SearchSubmitted(' ') gives only SearchIdle (no request)
+00:10 +14: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: zero results is SearchEmpty, not an error
+00:10 +15: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: a failed request is SearchError; SearchCleared goes back to SearchIdle
+00:10 +16: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: T15: a new search cancels the old one restartable(): only laptop results ever appear
+00:11 +17: /tmp/dean-se202-lab11/api_catalog/test/search_bloc_test.dart: T15: a new search cancels the old one default (concurrent) transformer: phone results show up first
+00:11 +18: loading /tmp/dean-se202-lab11/api_catalog/test/screens_flow_test.dart
+00:13 +18: /tmp/dean-se202-lab11/api_catalog/test/screens_flow_test.dart: tapping a row opens details with description, dimensions and reviews
+00:14 +19: /tmp/dean-se202-lab11/api_catalog/test/screens_flow_test.dart: search: idle -> results -> empty -> cleared
+00:15 +20: loading /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart
+00:16 +20: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 1: categories getCategories reads the bare JSON list from /products/category-list
+00:16 +21: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 1: categories getProducts(category:) pages /products/category/{slug}
+00:16 +22: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 1: categories CategoriesCubit loads the chips, then select() marks one
+00:16 +23: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 1: categories ProductsCubit.showCategory reloads from the category endpoint
+00:16 +24: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 2: offline copy toJson is the mirror of fromJson (hand-written round trip)
+00:16 +25: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 2: offline copy a successful load saves the first page
+00:16 +26: /tmp/dean-se202-lab11/api_catalog/test/stretch_test.dart: Stretch 2: offline copy no network + a saved copy gives [loading, loaded(offline)] instead of an error
+00:16 +27: loading /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart
+00:17 +27: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: ProductsCubit.load success gives [loading, loaded]
+00:17 +28: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: ProductsCubit.load failure gives [loading, error]
+00:17 +29: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: leaving the screen mid-request (close) does not throw: isClosed guard
+00:17 +30: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: ProductsCubit.loadMore appends the next page, asked for with skip = products.length
+00:17 +31: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: ProductsCubit.loadMore a second tap while a page is loading sends no second request
+00:17 +32: /tmp/dean-se202-lab11/api_catalog/test/products_cubit_test.dart: DetailsCubit loads one product with its reviews
+00:17 +33: All tests passed!
+[exit code: 0]
+
+================================================================
+$ dart run bin/peek.dart
+================================================================
+200
+Essence Mascara Lash Princess
+_Map<String, dynamic>
+[exit code: 0]
+
+---- Optional live checks (need internet; NOT part of the offline suite in test/) ----
+
+================================================================
+$ flutter test tool/live_api_smoke_test.dart --reporter expanded
+================================================================
+00:00 +0: loading /tmp/dean-se202-lab11/api_catalog/tool/live_api_smoke_test.dart
+00:00 +0: live: every endpoint parses into models
+getProducts(): 20 of 194, first = Essence Mascara Lash Princess
+getProducts(limit: 0): parsed 194 of 194, 92 without brand, 582 reviews
+getProducts(skip: 20): first = Cucumber (id 21)
+getProduct(1): Essence Mascara Lash Princess, $9.99, 3 reviews, 1 image(s)
+search(phone): 23 results
+search(zzzqqq): 0 results (SearchEmpty)
+getCategories(): 24, e.g. beauty, fragrances, furniture, groceries
+getProducts(category: laptops): 5 products
+groceries brands: [null, null, null, null, null]
+getProduct(0): ApiException("Nothing was found here (error 404).")
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+[exit code: 0]
+
+================================================================
+$ flutter test tool/t15_live_cancel_test.dart --reporter expanded
+================================================================
+00:00 +0: loading /tmp/dean-se202-lab11/api_catalog/tool/t15_live_cancel_test.dart
+00:00 +0: live: restartable vs concurrent with delay=3000
+--- restartable() (the app) ---
+1 ms  -> add SearchSubmitted(phone)
+10 ms  SearchLoading
+302 ms  -> add SearchSubmitted(laptop)
+3506 ms  SearchResults(5: Apple MacBook Pro 14 Inch Space Grey, Asus Zenbook Pro Dual Screen Laptop, …)
+--- concurrent() (Bloc default) ---
+0 ms  -> add SearchSubmitted(phone)
+2 ms  SearchLoading
+301 ms  -> add SearchSubmitted(laptop)
+3159 ms  SearchResults(23: Apple AirPods Max Silver, Apple iPhone Charger, …)
+3450 ms  SearchResults(5: Apple MacBook Pro 14 Inch Space Grey, Asus Zenbook Pro Dual Screen Laptop, …)
+00:12 +1: All tests passed!
+[exit code: 0]
+
+---- Compile check of the whole app (no device here, so a web release build) ----
+
+================================================================
+$ flutter build web --release
+================================================================
+Compiling lib/main.dart for the Web...                          
+Wasm dry run succeeded. Consider building and testing your application with the `--wasm` flag. See docs for more info: https://docs.flutter.dev/platform-integration/web/wasm
+Use --no-wasm-dry-run to disable these warnings.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 3184 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib/main.dart for the Web...                             60.3s
+✓ Built build/web
+[exit code: 0]
+
+---- Hand-written models: no generated files ----
+
+================================================================
+$ sh -c find lib test -name '*.g.dart' -o -name '*.freezed.dart' | wc -l; grep -rn 'json_serializable\|json_annotation\|build_runner\|freezed' pubspec.yaml || echo 'no code-generation packages in pubspec.yaml'
+================================================================
+0
+no code-generation packages in pubspec.yaml
+[exit code: 0]
+
+---- Offline suite size (tests per file) ----
+
+================================================================
+$ sh -c grep -cE "^\s*(test|blocTest<[^>]+>|testWidgets)\(" test/*.dart
+================================================================
+test/api_test.dart:7
+test/models_test.dart:3
+test/products_cubit_test.dart:6
+test/products_screen_test.dart:2
+test/screens_flow_test.dart:2
+test/search_bloc_test.dart:6
+test/stretch_test.dart:7
+[exit code: 0]
+
+---- Git history and tags (local only, no remote) ----
+
+================================================================
+$ git log --oneline --decorate
+================================================================
+0beb918 (HEAD -> main) Stretch 1 (categories chips + CategoriesCubit) and Stretch 2 (offline copy with hand-written toJson + shared_preferences); live smoke test
+bc61b2b Widget tests: details screen with reviews, search flow (idle/results/empty/cleared)
+c10fe1a (tag: p5-bloc) Part 5: SearchBloc with restartable(), five search states, search screen, Bloc tests, T15 proof, README, NOTES
+71af5b0 (tag: p4-cubit) Part 4: ProductsCubit (load, refresh, loadMore), DetailsCubit, list + details screens, Cubit tests
+6631527 (tag: p3-api) Part 3: ProductApi with three endpoints, timeout and ApiException mapping + MockClient tests
+b61fc6f (tag: p2-models) Part 2: hand-written Product, Dimensions, Review, ProductPage models + tests
+b66b7a4 (tag: p1-setup) Part 1: setup, packages, fixture, peek.dart, INTERNET permission
+[exit code: 0]
+
+================================================================
+$ git tag --list
+================================================================
+p1-setup
+p2-models
+p3-api
+p4-cubit
+p5-bloc
+[exit code: 0]
+
+================================================================
+$ git remote -v
+================================================================
+[exit code: 0]
