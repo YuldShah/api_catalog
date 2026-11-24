@@ -78,3 +78,27 @@ _TypeError: type 'int' is not a subtype of type 'double' in type cast
 - **Fast.** It reads a local file in milliseconds instead of waiting on an HTTP round trip.
 - **Isolated.** A failure means the *parser* is wrong. With a live request it could be the server, DNS, a timeout or a rate limit.
 - **Real data anyway.** The fixture is an exact copy of a real response, so the test still checks the parser against what the server truly sends, with no guessing.
+
+---
+
+## Part 3: The API service (tag `p3-api`)
+
+`lib/data/product_api.dart` is the only file that knows the host, the paths and the error cases. It is also the only file that calls `jsonDecode`.
+
+| Method | Request |
+|---|---|
+| `getProducts({limit = 20, skip = 0})` | `GET https://dummyjson.com/products?limit=20&skip=0` |
+| `getProduct(id)` | `GET https://dummyjson.com/products/{id}` |
+| `search(query)` | `GET https://dummyjson.com/products/search?q=…` |
+
+### T8: how each failure becomes an `ApiException`
+
+| Failure | Where it is caught | Message the user sees |
+|---|---|---|
+| No answer within 10 s | `.timeout(...)`, then `on TimeoutException` | "The server took too long to answer. Check your connection and try again." |
+| No network, DNS failure or dropped socket | `on http.ClientException` | "No internet connection. Check your network and try again." |
+| Status other than 200 | `statusCode != 200`, checked **before** the body is read | "Nothing was found here (error 404).", "The server is having trouble right now (error 5xx)…" and so on |
+| Body that is not JSON (an HTML error page, for example) | `on FormatException` around `jsonDecode` | "The server sent a reply the app could not read." |
+| Valid JSON in the wrong shape (missing key, wrong type) | `on TypeError` in `_parse` around `fromJson` | "The server sent data in a shape the app does not expect." |
+
+`test/api_test.dart` covers all of these with `MockClient`. The two tests the handout requires are the fixture-in-a-page test and the 404 test. The extra tests cover the search query, the ClientException, the timeout (using a 50 ms timeout), bad JSON and a wrong shape. None of them uses the internet.
