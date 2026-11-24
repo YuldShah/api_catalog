@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../cubit/products_cubit.dart';
 import '../widgets/message_view.dart';
 import '../widgets/product_tile.dart';
+import 'search_screen.dart';
 
 /// Screen 1: the product list. It only draws [ProductsState]s and forwards
 /// taps to [ProductsCubit]; it never calls the API.
@@ -15,6 +16,13 @@ class ProductsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Products'),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.of(context).push(SearchScreen.route()),
+          ),
+        ],
       ),
       body: BlocBuilder<ProductsCubit, ProductsState>(
         builder: (context, state) => switch (state) { // 4. exhaustive switch

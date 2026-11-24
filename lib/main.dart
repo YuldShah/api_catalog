@@ -17,7 +17,11 @@ class CatalogApp extends StatelessWidget {
     // One ProductApi for the whole app. Every screen gets it through
     // context.read<ProductApi>() when it creates its Cubit or Bloc.
     return RepositoryProvider(
-      create: (_) => ProductApi(),
+      // SEARCH_DELAY_MS is 0 unless you run with
+      // --dart-define=SEARCH_DELAY_MS=3000 to see the T15 cancel by eye.
+      create: (_) => ProductApi(
+        searchDelayMs: const int.fromEnvironment('SEARCH_DELAY_MS'),
+      ),
       dispose: (api) => api.close(),
       child: MaterialApp(
         title: 'API Catalog',
